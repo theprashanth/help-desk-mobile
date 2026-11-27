@@ -31,7 +31,9 @@ export function connectSocket() {
     if (m.sender.type === 'customer' && !m.isInternalNote && !botTap && viewingConversationId !== m.conversationId) alertIncoming();
   });
   s.on('message:update', (m: Message) => addMessage(m));
-  s.on('message:deleted', (messageId: string, conversationId: string) => {
+  s.on('message:deleted', (a: string | { messageId: string; conversationId: string }, b?: string) => {
+    const messageId = typeof a === 'string' ? a : a.messageId;
+    const conversationId = typeof a === 'string' ? b! : a.conversationId;
     setState(st => (st.messages[conversationId] ? { messages: { ...st.messages, [conversationId]: st.messages[conversationId].filter(x => x.id !== messageId) } } : {}));
   });
   s.on('conversation:new', (c: Conversation) => upsertConversation(c));

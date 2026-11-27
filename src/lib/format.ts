@@ -108,7 +108,7 @@ export function fmtWhen(iso: string): string {
 // ── Where a customer message came from ──
 export function deviceLabel(metadata: any, session?: Customer['session']): string {
   const fresh = !!metadata?.channel;
-  const os = (fresh ? metadata?.os : session?.os || metadata?.os)?.replace('OS X', 'macOS');
+  const os = (fresh ? metadata?.os : session?.os || metadata?.os)?.replace('OS X', 'macOS').replace(/^macOS (Catalina|Mojave|Big Sur|Monterey)$/, 'macOS').replace(/^Windows 10$/, 'Windows');
   const browser: string | undefined = fresh ? metadata?.browser : session?.browser || metadata?.browser;
   const declared = String(metadata?.platform || '').toLowerCase();
   const platform = fresh && (declared === 'ios' || declared === 'android') ? declared

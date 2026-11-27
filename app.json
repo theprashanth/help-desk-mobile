@@ -1,15 +1,25 @@
 {
   "expo": {
-    "name": "chai-tmp",
-    "slug": "chai-tmp",
+    "name": "Chai Shots",
+    "slug": "chai-shots-mobile",
+    "scheme": "chaishots",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "com.chaishots.agent",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Take a photo to send to a customer.",
+        "NSPhotoLibraryUsageDescription": "Choose a photo to send to a customer.",
+        "NSAppTransportSecurity": {
+          "NSAllowsArbitraryLoads": true
+        }
+      }
     },
     "android": {
+      "package": "com.chaishots.agent",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -20,6 +30,20 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-image",
+      "expo-audio",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose a photo to send to a customer.",
+          "cameraPermission": "Take a photo to send to a customer."
+        }
+      ],
+      "@react-native-community/datetimepicker"
+    ]
   }
 }

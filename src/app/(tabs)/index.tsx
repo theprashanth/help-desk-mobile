@@ -63,17 +63,15 @@ export default function Inbox() {
         onTitlePress={() => setPicker(true)}
         left={!connected ? <View style={s.offline}><Text style={s.offlineText}>Offline</Text></View> : undefined}
         right={<RoundButton icon="search" label="Search" onPress={() => router.push('/search')} />}
-      >
-        <View style={{ marginTop: 12 }}>
-          <Segmented dark value={tab} onChange={setTab} options={[{ key: 'open', label: 'Open' }, { key: 'snoozed', label: 'Snoozed' }, { key: 'closed', label: 'Closed' }]} />
-        </View>
-      </Header>
+      />
 
+      <View style={s.tabs}>
+        <Segmented value={tab} onChange={setTab} options={[{ key: 'open', label: 'Open' }, { key: 'snoozed', label: 'Snoozed' }, { key: 'closed', label: 'Closed' }]} />
+      </View>
       <View style={s.bar}>
         <Text style={s.count}>{list.length} {STATE_LABEL[tab]} conversation{list.length === 1 ? '' : 's'}</Text>
         <Pressable onPress={() => setNewestFirst(v => !v)} style={s.sort} hitSlop={8} testID="sort-toggle">
           <Text style={s.sortText}>{newestFirst ? 'Newest' : 'Oldest'}</Text>
-          <Ionicons name={newestFirst ? 'arrow-down' : 'arrow-up'} size={14} color={colors.primary} />
         </Pressable>
       </View>
       {error ? <Text style={s.error}>{error}</Text> : null}
@@ -99,14 +97,15 @@ export default function Inbox() {
 
 const s = StyleSheet.create({
   picker: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 4 },
-  pickerText: { color: '#fff', fontWeight: '800', fontSize: 18, maxWidth: 180 },
+  pickerText: { color: '#fff', fontWeight: '600', fontSize: 19, maxWidth: 180 },
   offline: { backgroundColor: 'rgba(0,0,0,0.2)', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3, alignSelf: 'flex-start' },
   offlineText: { color: '#fff', fontSize: 11, fontWeight: '600' },
-  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
-  count: { fontSize: 14, color: colors.sub, fontWeight: '600' },
+  tabs: { backgroundColor: colors.screen, paddingHorizontal: 16, paddingTop: 12 },
+  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 16, paddingBottom: 14, backgroundColor: colors.screen },
+  count: { fontSize: 16, color: colors.sub },
   sort: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  sortText: { color: colors.primary, fontWeight: '600', fontSize: 14 },
-  sep: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line, marginLeft: 72 },
+  sortText: { color: colors.primary, fontSize: 16 },
+  sep: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line },
   empty: { alignItems: 'center', marginTop: 80, gap: 10 },
   emptyText: { color: colors.sub, fontSize: 15 },
   error: { color: colors.danger, paddingHorizontal: 16, paddingTop: 8 },

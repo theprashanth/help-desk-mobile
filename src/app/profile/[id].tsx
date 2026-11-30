@@ -94,7 +94,8 @@ export default function Profile() {
             <Card title="Details" right={<Pressable onPress={() => router.push(`/attributes/${encodeURIComponent(c.id)}`)} hitSlop={8}><Text style={s.link}>View all</Text></Pressable>}>
               <Field label="Email" value={c.email} />
               <Field label="Phone" value={c.phone} />
-              <Field label="User id" value={c.externalId} />
+              <Field label="User id" value={c.externalId} copy />
+              <Field label="Internal id" value={c.id} copy />
               <Field label="Company" value={data.company?.name} />
               <Field label="Last seen" value={c.session?.lastSeen ? timeAgoLong(c.session.lastSeen) : undefined} />
               <Field label="First seen" value={c.session?.firstSeen ? fmtDate(c.session.firstSeen) : undefined} last />

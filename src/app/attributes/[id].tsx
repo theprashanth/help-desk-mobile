@@ -25,8 +25,8 @@ export default function AllAttributes() {
           <Field label="Name" value={c.name} />
           <Field label="Email" value={c.email} />
           <Field label="Phone" value={c.phone} />
-          <Field label="User id" value={c.externalId} />
-          <Field label="Internal id" value={c.id} />
+          <Field label="User id" value={c.externalId} copy />
+          <Field label="Internal id" value={c.id} copy />
           <Field label="Tags" value={(c.tags || []).join(', ')} />
           <Field label="Blocked" value={c.blocked ? 'Yes' : 'No'} last />
         </Card>

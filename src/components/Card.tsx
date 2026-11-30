@@ -1,5 +1,8 @@
-import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import * as Clipboard from 'expo-clipboard';
+import * as Haptics from 'expo-haptics';
+import { useState, type ReactNode } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../theme';
 
 export function Card({ title, right, children }: { title?: string; right?: ReactNode; children: ReactNode }) {
@@ -11,13 +14,24 @@ export function Card({ title, right, children }: { title?: string; right?: React
   );
 }
 
-export function Field({ label, value, last }: { label: string; value?: string | number | boolean | null; last?: boolean }) {
-  const shown = value === undefined || value === null || value === '' ? '—' : String(value);
+export function Field({ label, value, last, copy }: { label: string; value?: string | number | boolean | null; last?: boolean; copy?: boolean }) {
+  const empty = value === undefined || value === null || value === '';
+  const shown = empty ? '—' : String(value);
+  const [copied, setCopied] = useState(false);
+  const canCopy = copy && !empty;
+  const doCopy = async () => {
+    await Clipboard.setStringAsync(shown);
+    Haptics.selectionAsync().catch(() => {});
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
   return (
-    <View style={[s.field, last && { borderBottomWidth: 0 }]}>
+    <Pressable onPress={canCopy ? doCopy : undefined} disabled={!canCopy} accessibilityHint={canCopy ? `Copies the ${label.toLowerCase()}` : undefined}
+      style={({ pressed }) => [s.field, last && { borderBottomWidth: 0 }, pressed && canCopy && { backgroundColor: '#F6F7F9' }]}>
       <Text style={s.fieldLabel}>{label}</Text>
-      <Text style={s.fieldValue} selectable numberOfLines={2}>{shown}</Text>
-    </View>
+      <Text style={[s.fieldValue, canCopy && { color: colors.primary }]} selectable={!canCopy} numberOfLines={2}>{copied ? 'Copied' : shown}</Text>
+      {canCopy ? <Ionicons name={copied ? 'checkmark' : 'copy-outline'} size={16} color={copied ? colors.reopen : colors.primary} style={{ marginLeft: 8, alignSelf: 'center' }} /> : null}
+    </Pressable>
   );
 }
 

@@ -1,18 +1,18 @@
-import { Ionicons } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Tabs, type BottomTabBarProps } from 'expo-router/js-tabs';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../theme';
 
-const ICONS: Record<string, { on: keyof typeof Ionicons.glyphMap; off: keyof typeof Ionicons.glyphMap; label: string }> = {
-  contacts: { on: 'people', off: 'people-outline', label: 'Contacts' },
-  index: { on: 'chatbubbles', off: 'chatbubbles-outline', label: 'Inbox' },
-  settings: { on: 'settings', off: 'settings-outline', label: 'Settings' },
+const ICONS: Record<string, { icon: keyof typeof MaterialCommunityIcons.glyphMap; label: string }> = {
+  contacts: { icon: 'card-account-details-outline', label: 'Contacts' },
+  index: { icon: 'message-text-outline', label: 'Inbox' },
+  settings: { icon: 'cog-outline', label: 'Settings' },
 };
 
 export const unstable_settings = { anchor: 'index' };
 
-/** Floating pill bar: Contacts · Inbox · Settings */
+/** Floating pill bar (icons only, like Intercom): Contacts · Inbox · Settings */
 function PillBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   return (
@@ -29,8 +29,7 @@ function PillBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
                 if (!focused && !e.defaultPrevented) navigateToTab(route.key);
               }}
               style={[s.item, focused && s.itemOn]}>
-              <Ionicons name={focused ? meta.on : meta.off} size={20} color={focused ? colors.primary : colors.sub} />
-              <Text style={[s.label, focused && { color: colors.primary }]}>{meta.label}</Text>
+              <MaterialCommunityIcons name={meta.icon} size={27} color={focused ? colors.primary : colors.text} />
             </Pressable>
           );
         })}
@@ -55,10 +54,10 @@ export const PILL_SPACE = 96;
 const s = StyleSheet.create({
   outer: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   pill: {
-    flexDirection: 'row', backgroundColor: '#fff', borderRadius: 30, padding: 6, gap: 4,
+    flexDirection: 'row', backgroundColor: '#fff', borderRadius: 34, padding: 6, gap: 14,
+    borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line,
     shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 8,
   },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 24 },
-  itemOn: { backgroundColor: '#E8EEFF' },
-  label: { fontSize: 13, fontWeight: '600', color: colors.sub },
+  item: { width: 64, height: 52, alignItems: 'center', justifyContent: 'center', borderRadius: 26 },
+  itemOn: { backgroundColor: '#EEEFF2' },
 });

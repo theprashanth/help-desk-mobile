@@ -24,7 +24,6 @@ export default function ConversationScreen() {
   const conv = useApp(s => s.conversations[id]);
   const messages = useApp(s => s.messages[id] || EMPTY);
   const loaded = useApp(s => !!s.messages[id]);
-  const agents = useApp(s => s.agents);
   const [error, setError] = useState<string | null>(null);
   const [text, setText] = useState('');
   const [note, setNote] = useState(false);
@@ -48,7 +47,6 @@ export default function ConversationScreen() {
   }, [lastId]);
 
   const name = customerName(conv?.customer);
-  const assignee = agents.find(a => a.id === conv?.assignedAgentId);
   const data = useMemo(() => messages.slice().reverse(), [messages]);
 
   const send = async () => {
@@ -99,11 +97,11 @@ export default function ConversationScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: '#fff' }}>
-      <Header back
+      <Header back align="left"
         title={
-          <View style={{ alignItems: 'center' }}>
+          <View>
             <Text style={s.title} numberOfLines={1}>{name}</Text>
-            <Text style={s.subtitle} numberOfLines={1}>{[status, assignee ? `Assigned to ${assignee.name}` : 'Unassigned'].filter(Boolean).join(' · ')}</Text>
+            {status ? <Text style={s.subtitle} numberOfLines={1}>{status}</Text> : null}
           </View>
         }
         onTitlePress={conv ? () => router.push(`/profile/${conv.customer.id}`) : undefined}
@@ -141,19 +139,19 @@ export default function ConversationScreen() {
           ) : null}
           <TextInput
             style={s.input} value={text} onChangeText={setText} multiline
-            placeholder={note ? 'Add an internal note' : `Reply to ${name}`} placeholderTextColor={colors.faint}
+            placeholder={note ? 'Add an internal note...' : `Reply to ${name}...`} placeholderTextColor={colors.faint}
             onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} testID="reply-input"
           />
           <View style={s.tools}>
-            <Pressable onPress={() => setNote(n => !n)} style={[s.tool, note && { backgroundColor: colors.noteBorder }]} accessibilityLabel={note ? 'Switch to reply' : 'Switch to note'} testID="toggle-note">
-              <Text style={[s.aa, note && { color: '#5A3E00' }]}>Aa</Text>
-              <Text style={[s.mode, note && { color: '#5A3E00' }]}>{note ? 'Note' : 'Reply'}</Text>
+            <Pressable onPress={() => setNote(n => !n)} style={s.tool} hitSlop={6} accessibilityLabel={note ? 'Switch to reply' : 'Switch to note'} testID="toggle-note">
+              <Text style={[s.aa, note && { color: '#B7791F' }]}>Aa</Text>
+              {note ? <Text style={s.noteChip}>Note</Text> : null}
             </Pressable>
-            <Pressable onPress={() => setGifOpen(true)} style={s.tool} accessibilityLabel="GIF"><Text style={s.gif}>GIF</Text></Pressable>
-            <Pressable onPress={photoMenu} style={s.tool} accessibilityLabel="Photo"><Ionicons name="image-outline" size={22} color={colors.sub} /></Pressable>
+            <Pressable onPress={() => setGifOpen(true)} style={s.tool} hitSlop={6} accessibilityLabel="GIF"><Text style={s.gif}>GIF</Text></Pressable>
+            <Pressable onPress={photoMenu} style={s.tool} hitSlop={6} accessibilityLabel="Photo"><Ionicons name="image-outline" size={27} color={colors.sub} /></Pressable>
             <View style={{ flex: 1 }} />
-            <Pressable onPress={send} disabled={!canSend} style={[s.send, note && { backgroundColor: '#D9A400' }, !canSend && s.sendOff]} testID="send">
-              <Text style={[s.sendText, !canSend && { color: colors.faint }]}>{note ? 'Add note' : 'Reply'}</Text>
+            <Pressable onPress={send} disabled={!canSend} hitSlop={8} testID="send">
+              <Text style={[s.sendText, note && { color: '#B7791F' }, !canSend && { color: colors.faint }]}>{note ? 'Add note' : 'Reply'}</Text>
             </Pressable>
           </View>
         </View>
@@ -165,20 +163,18 @@ export default function ConversationScreen() {
 }
 
 const s = StyleSheet.create({
-  title: { color: '#fff', fontSize: 17, fontWeight: '700', maxWidth: 200 },
-  subtitle: { color: 'rgba(255,255,255,0.8)', fontSize: 12, marginTop: 1, maxWidth: 200 },
+  title: { color: '#fff', fontSize: 19, fontWeight: '500' },
+  subtitle: { color: 'rgba(255,255,255,0.8)', fontSize: 12, marginTop: 1 },
   error: { textAlign: 'center', color: colors.danger, padding: 20 },
-  composer: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, paddingHorizontal: 12, paddingTop: 8, backgroundColor: '#fff' },
+  composer: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, paddingHorizontal: 14, paddingTop: 12, backgroundColor: '#fff' },
   composerNote: { backgroundColor: '#FFFBEA' },
-  input: { fontSize: 16, maxHeight: 130, minHeight: 36, paddingVertical: 6, color: colors.text },
-  tools: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
-  tool: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, height: 34, borderRadius: 17, backgroundColor: '#F1F2F4' },
-  aa: { fontWeight: '800', color: colors.sub, fontSize: 15 },
-  mode: { fontSize: 13, color: colors.sub, fontWeight: '600' },
-  gif: { fontWeight: '800', color: colors.sub, fontSize: 13 },
-  send: { backgroundColor: colors.primary, borderRadius: 17, paddingHorizontal: 18, height: 34, justifyContent: 'center' },
-  sendOff: { backgroundColor: '#E5E7EB' },
-  sendText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  input: { fontSize: 18, maxHeight: 140, minHeight: 40, paddingVertical: 6, color: colors.text },
+  tools: { flexDirection: 'row', alignItems: 'center', gap: 22, marginTop: 10, paddingBottom: 4 },
+  tool: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 36 },
+  aa: { color: colors.primary, fontSize: 24 },
+  noteChip: { fontSize: 12, fontWeight: '700', color: '#8A5A00', backgroundColor: colors.noteBubble, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2, overflow: 'hidden' },
+  gif: { color: colors.sub, fontSize: 21, fontWeight: '400' },
+  sendText: { color: colors.primary, fontSize: 18 },
   pendingRow: { flexDirection: 'row', gap: 8, marginBottom: 6, flexWrap: 'wrap' },
   thumb: { width: 64, height: 64, borderRadius: 10, backgroundColor: '#eee' },
   remove: { position: 'absolute', top: -6, right: -6, width: 20, height: 20, borderRadius: 10, backgroundColor: '#111', alignItems: 'center', justifyContent: 'center' },

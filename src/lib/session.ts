@@ -76,6 +76,7 @@ export async function refreshReferenceData() {
     api<Team[]>('/teams').catch(() => [] as Team[]),
     api<{ snoozeOptions?: SnoozePreset[] }>('/workspace').catch(() => null),
   ]);
+  api<{ name: string }[]>('/tags').then(t => setState({ tagNames: Array.isArray(t) ? t.map(x => x.name) : [] })).catch(() => {});
   if (profile && profile.id) saveAgent({ ...getState().agent, ...profile });
   setState({ agents: Array.isArray(agents) ? agents : [], teams: Array.isArray(teams) ? teams : [], snoozePresets: ws?.snoozeOptions || [] });
 }

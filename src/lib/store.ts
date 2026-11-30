@@ -14,6 +14,7 @@ export interface AppState {
   teams: Team[];
   snoozePresets: SnoozePreset[];
   mentionIds: string[];
+  tagNames: string[];
   socketConnected: boolean;
   prefs: { sound: boolean; vibrate: boolean };
 }
@@ -30,6 +31,7 @@ let state: AppState = {
   teams: [],
   snoozePresets: [],
   mentionIds: [],
+  tagNames: [],
   socketConnected: false,
   prefs: { sound: true, vibrate: true },
 };

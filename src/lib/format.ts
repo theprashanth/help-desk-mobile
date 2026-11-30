@@ -33,6 +33,9 @@ export function initials(name: string): string {
   return ((parts[0][0] || '') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
 }
 
+/** When the conversation last had a message (servers that don't send it: when it last changed). */
+export const activityAt = (c: Pick<Conversation, 'lastMessageAt' | 'updatedAt'>) => c.lastMessageAt || c.updatedAt;
+
 // ── Inbox views & states (same rules as the desktop dashboard) ──
 export type InboxState = 'open' | 'snoozed' | 'closed';
 

@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { customerName, plain, timeAgo } from '../lib/format';
+import { activityAt, customerName, plain, timeAgo } from '../lib/format';
 import type { Conversation } from '../lib/types';
 import { colors } from '../theme';
 import { Avatar } from './Avatar';
@@ -16,7 +16,7 @@ function RowInner({ c, onPress }: { c: Conversation; onPress: () => void }) {
       <View style={s.body}>
         <View style={s.top}>
           <Text numberOfLines={1} style={[s.name, unread && s.bold]}>{name}</Text>
-          <Text style={[s.time, unread && { color: colors.primary, fontWeight: '700' }]}>{timeAgo(c.updatedAt)}</Text>
+          <Text style={[s.time, unread && { color: colors.primary, fontWeight: '700' }]}>{timeAgo(activityAt(c))}</Text>
         </View>
         <View style={s.previewRow}>
           {fromTeam ? <View style={s.bar} /> : null}

@@ -5,7 +5,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '../components/Avatar';
 import { api } from '../lib/api';
-import { customerName, plain, timeAgo } from '../lib/format';
+import { activityAt, customerName, plain, timeAgo } from '../lib/format';
 import type { ContactRow, Conversation } from '../lib/types';
 import { colors } from '../theme';
 
@@ -71,7 +71,7 @@ export default function Search() {
             <View style={s.body}>
               <View style={{ flexDirection: 'row' }}>
                 <Text style={[s.name, { flex: 1 }]} numberOfLines={1}>{customerName(c.customer)}</Text>
-                <Text style={s.sub}>{timeAgo(c.updatedAt)}</Text>
+                <Text style={s.sub}>{timeAgo(activityAt(c))}</Text>
               </View>
               <Text style={s.sub} numberOfLines={2}>{plain(matches[0]?.snippet || c.lastMessageSnippet).replace(/\*\*/g, '')}</Text>
             </View>

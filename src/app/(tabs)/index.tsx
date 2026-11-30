@@ -8,7 +8,7 @@ import { Segmented } from '../../components/Segmented';
 import { SnoozePicker } from '../../components/SnoozePicker';
 import { SwipeRow } from '../../components/SwipeRow';
 import { useViews, viewLabel, ViewPicker } from '../../components/ViewPicker';
-import { InboxState, matchesState, matchesView } from '../../lib/format';
+import { activityAt, InboxState, matchesState, matchesView } from '../../lib/format';
 import { refreshConversations } from '../../lib/session';
 import { useApp } from '../../lib/store';
 import type { Conversation } from '../../lib/types';
@@ -34,7 +34,7 @@ export default function Inbox() {
   const list = useMemo(() => {
     const now = Date.now();
     const out = Object.values(conversations).filter(c => matchesView(c, view, me, mentionIds) && matchesState(c, tab, now));
-    out.sort((a, b) => (newestFirst ? b.updatedAt.localeCompare(a.updatedAt) : a.updatedAt.localeCompare(b.updatedAt)));
+    out.sort((a, b) => (newestFirst ? activityAt(b).localeCompare(activityAt(a)) : activityAt(a).localeCompare(activityAt(b))));
     return out;
   }, [conversations, view, me, mentionIds, tab, newestFirst]);
 

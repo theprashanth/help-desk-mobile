@@ -32,7 +32,7 @@ export interface Conversation {
   id: string; ticketNumber: string; customer: Customer; assignedAgentId?: string; status: TicketStatus;
   lastMessageSnippet?: string; unreadCountAgent: number; snoozedUntil?: string | null;
   kind?: 'conversation' | 'ticket' | 'issue'; title?: string; createdByAgentId?: string;
-  lastMessageFrom?: 'customer' | 'team'; teamId?: string; aiAgent?: { state: string }; mergedInto?: unknown;
+  lastMessageFrom?: 'customer' | 'team'; lastMessageAt?: string; teamId?: string; aiAgent?: { state: string }; mergedInto?: unknown;
   channel?: 'messenger' | 'email'; tags?: string[]; createdAt: string; updatedAt: string;
 }
 

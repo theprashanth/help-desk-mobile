@@ -26,7 +26,7 @@ export function connectSocket() {
   s.on('message:new', (m: Message) => {
     addMessage(m);
     const spoken = !m.isInternalNote && (m.sender.type === 'customer' || m.sender.type === 'agent') && !SPOKEN_EXCLUDED.includes(m.metadata?.type);
-    if (spoken) patchConversation(m.conversationId, { lastMessageFrom: m.sender.type === 'customer' ? 'customer' : 'team' });
+    if (spoken) patchConversation(m.conversationId, { lastMessageFrom: m.sender.type === 'customer' ? 'customer' : 'team', lastMessageAt: m.createdAt });
     const botTap = m.metadata?.type === 'bot_choice' && !m.metadata?.handoff;
     if (m.sender.type === 'customer' && !m.isInternalNote && !botTap && viewingConversationId !== m.conversationId) alertIncoming();
   });

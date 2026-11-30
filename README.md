@@ -17,6 +17,7 @@ Built with Expo (SDK 58) + React Native + TypeScript, one codebase for iOS and A
 | **Search** | People (name, email, phone) and conversations (message text). |
 | **Contacts** | Everyone, searchable, newest first. |
 | **Settings** | Away mode, chime / vibration alerts, server address, sign out. |
+| **Push** | A notification when a customer writes while the app is closed; tap to open the chat (see below). |
 
 Left out on purpose (use the desktop dashboard): knowledge base, chat flows, AI settings,
 analytics, macros, issues, imports, workspace settings.
@@ -69,12 +70,28 @@ To fill them in:
 The Messenger itself can't send these yet; letting it do so is a small server change
 (accept `attributes` from the Messenger), which we can add when you want.
 
-## Push notifications (not built yet)
+## Push notifications
 
-Right now alerts (chime + vibration) only work while the app is open. Alerts while the phone
-is locked need a small addition to the server: an endpoint where the app registers its
-Expo push token, and a push sent whenever a customer writes. That touches the `help-desk`
-repo, so it hasn't been done without your OK.
+When a customer writes, the teammate's phone gets a notification ("Krish: Is my refund done?");
+tapping it opens that conversation. Who gets it: the assigned teammate; for unassigned chats,
+the members of the chat's team inbox, or everyone if there's no team. Nobody in Away mode.
+Signing out of the app stops pushes to that phone.
+
+This needs two things:
+
+1. **The server change** on the `mobile-push-notifications` branch of the `help-desk` repo
+   (adds `POST/DELETE /api/auth/push-token` and sends through Expo's free push service).
+   Merge and deploy it like any other change. Optional: set `EXPO_ACCESS_TOKEN` on the server
+   if you turn on "enhanced push security" in your Expo account.
+2. **Your own build of the app** — push doesn't work in Expo Go (Android removed it; iOS is limited),
+   and never in the simulator. Link the app to an Expo project once, then make a build (next section):
+
+```bash
+npx eas-cli@latest init
+```
+
+That adds the project id to `app.json`, which the app needs to get a push token. iOS also needs
+the push key, which EAS creates for you during the first iOS build (answer "yes" when it asks).
 
 ## App Store / Play Store builds (EAS)
 

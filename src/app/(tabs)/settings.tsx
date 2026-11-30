@@ -76,7 +76,7 @@ export default function Settings() {
             right={<Switch value={prefs.sound} onValueChange={v => savePrefs({ sound: v })} />} />
           <Row icon="phone-portrait-outline" label="Vibration" right={<Switch value={prefs.vibrate} onValueChange={v => savePrefs({ vibrate: v })} />} />
         </View>
-        <Text style={s.note}>Alerts work while the app is open. Push notifications when it's closed need a small server addition (see the README).</Text>
+        <Text style={s.note}>Alerts work while the app is open. When it's closed you get push notifications (needs the server update and your own app build — see the README).</Text>
 
         <Text style={s.section}>ACCOUNT</Text>
         <View style={s.card}>

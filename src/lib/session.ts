@@ -1,5 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 import { api, normalizeServer, setUnauthorizedHandler } from './api';
+import { registerForPush, unregisterForPush } from './push';
 import { connectSocket, disconnectSocket } from './socket';
 import { getState, setState } from './store';
 import type { Agent, Conversation, SnoozePreset, Team } from './types';
@@ -35,6 +36,7 @@ export async function signIn(serverInput: string, email: string, password: strin
 }
 
 export async function signOut() {
+  unregisterForPush(); // uses the token, so it starts before it's cleared
   disconnectSocket();
   setState({ token: null, agent: null, conversations: {}, loadedConversations: false, messages: {}, agents: [], teams: [], mentionIds: [] });
   await Promise.all([SecureStore.deleteItemAsync(K.token), SecureStore.deleteItemAsync(K.agent)]);
@@ -57,6 +59,7 @@ function startSignedIn() {
   connectSocket();
   refreshConversations();
   refreshReferenceData();
+  registerForPush();
 }
 
 /** Every conversation the inbox can show (views and tabs filter on the phone). */

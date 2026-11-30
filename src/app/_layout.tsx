@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { listenForNotificationTaps } from '../lib/push';
 import { restoreSession } from '../lib/session';
 import { useApp } from '../lib/store';
 import { colors } from '../theme';
@@ -15,6 +16,7 @@ export default function RootLayout() {
   const segments = useSegments();
 
   useEffect(() => { restoreSession(); }, []);
+  useEffect(() => (ready && token ? listenForNotificationTaps() : undefined), [ready, !!token]);
 
   if (!ready) {
     return <View style={{ flex: 1, backgroundColor: colors.header, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color="#fff" /></View>;

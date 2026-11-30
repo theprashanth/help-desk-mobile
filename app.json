@@ -43,7 +43,9 @@
           "cameraPermission": "Take a photo to send to a customer."
         }
       ],
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      "expo-font",
+      "expo-asset"
     ]
   }
 }

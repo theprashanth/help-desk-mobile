@@ -36,8 +36,8 @@ export async function signIn(serverInput: string, email: string, password: strin
 
 export async function signOut() {
   disconnectSocket();
-  await Promise.all([SecureStore.deleteItemAsync(K.token), SecureStore.deleteItemAsync(K.agent)]);
   setState({ token: null, agent: null, conversations: {}, loadedConversations: false, messages: {}, agents: [], teams: [], mentionIds: [] });
+  await Promise.all([SecureStore.deleteItemAsync(K.token), SecureStore.deleteItemAsync(K.agent)]);
 }
 
 export async function savePrefs(prefs: Partial<ReturnType<typeof getState>['prefs']>) {

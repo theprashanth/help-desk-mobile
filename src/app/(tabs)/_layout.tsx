@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Tabs } from 'expo-router/js-tabs';
+import { Tabs, type BottomTabBarProps } from 'expo-router/js-tabs';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../theme';
@@ -13,20 +13,20 @@ const ICONS: Record<string, { on: keyof typeof Ionicons.glyphMap; off: keyof typ
 export const unstable_settings = { anchor: 'index' };
 
 /** Floating pill bar: Contacts · Inbox · Settings */
-function PillBar({ state, navigation }: any) {
+function PillBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   return (
     <View pointerEvents="box-none" style={[s.outer, { bottom: Math.max(insets.bottom, 12) }]}>
       <View style={s.pill}>
-        {state.routes.map((route: any, i: number) => {
+        {state.routes.map((route, i) => {
           const meta = ICONS[route.name];
           if (!meta) return null;
           const focused = state.index === i;
           return (
             <Pressable key={route.key} accessibilityRole="tab" accessibilityState={{ selected: focused }} accessibilityLabel={meta.label}
               onPress={() => {
-                const e = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-                if (!focused && !e.defaultPrevented) navigation.navigate(route.name);
+                const e = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+                if (!focused && !e.defaultPrevented) navigateToTab(route.key);
               }}
               style={[s.item, focused && s.itemOn]}>
               <Ionicons name={focused ? meta.on : meta.off} size={20} color={focused ? colors.primary : colors.sub} />
@@ -41,7 +41,7 @@ function PillBar({ state, navigation }: any) {
 
 export default function TabsLayout() {
   return (
-    <Tabs backBehavior="initialRoute" tabBar={(p: any) => <PillBar {...p} />} screenOptions={{ headerShown: false }}>
+    <Tabs backBehavior="initialRoute" tabBar={p => <PillBar {...p} />} screenOptions={{ headerShown: false }}>
       <Tabs.Screen name="contacts" />
       <Tabs.Screen name="index" />
       <Tabs.Screen name="settings" />

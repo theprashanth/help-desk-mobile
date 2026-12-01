@@ -20,7 +20,7 @@ export function Segmented<T extends string>({ value, options, onChange, dark }: 
 
 const s = StyleSheet.create({
   wrap: { flexDirection: 'row', backgroundColor: '#E8E9ED', borderRadius: 22, padding: 3 },
-  item: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 20 },
+  item: { flex: 1, alignItems: 'center', paddingVertical: 6, borderRadius: 20 },
   on: { backgroundColor: '#fff', shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
-  text: { fontSize: 16, color: colors.sub, fontWeight: '500' },
+  text: { fontSize: 15, color: colors.sub, fontWeight: '500' },
 });

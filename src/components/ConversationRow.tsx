@@ -18,7 +18,7 @@ function RowInner({ c, onPress }: { c: Conversation; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [s.row, pressed && { backgroundColor: '#F6F7F9' }]} testID={`conv-${c.id}`}>
       <View style={s.top}>
-        <Avatar name={name} seed={c.customer.id} size={46} />
+        <Avatar name={name} seed={c.customer.id} size={40} />
         <Text numberOfLines={2} style={[s.name, unread && s.bold]}>{name}</Text>
         <View style={s.right}>
           <Text style={[s.time, unread && { color: colors.primary, fontWeight: '600' }]}>{timeAgoLong(activityAt(c))}</Text>
@@ -45,17 +45,17 @@ function RowInner({ c, onPress }: { c: Conversation; onPress: () => void }) {
 export const ConversationRow = memo(RowInner, (a, b) => a.c === b.c);
 
 const s = StyleSheet.create({
-  row: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 16, backgroundColor: '#fff' },
+  row: { paddingHorizontal: 16, paddingTop: 13, paddingBottom: 14, backgroundColor: '#fff' },
   top: { flexDirection: 'row', alignItems: 'flex-start' },
-  name: { flex: 1, fontSize: 17, fontWeight: '500', color: colors.text, marginLeft: 14, lineHeight: 22, marginTop: 1 },
+  name: { flex: 1, fontSize: 16, fontWeight: '500', color: colors.text, marginLeft: 12, lineHeight: 20 },
   bold: { fontWeight: '700' },
   right: { alignItems: 'flex-end', marginLeft: 10 },
-  badges: { flexDirection: 'row', gap: 6, marginTop: 6 },
-  time: { fontSize: 15, color: colors.sub, marginTop: 2 },
-  previewRow: { flexDirection: 'row', marginTop: 10, alignItems: 'stretch' },
+  badges: { flexDirection: 'row', gap: 6, marginTop: 4 },
+  time: { fontSize: 14, color: colors.sub, marginTop: 1 },
+  previewRow: { flexDirection: 'row', marginTop: 8, alignItems: 'stretch' },
   clip: { alignSelf: 'flex-end', marginLeft: 8, transform: [{ rotate: '45deg' }] },
-  bar: { width: 2.5, borderRadius: 2, backgroundColor: colors.primary, marginRight: 12 },
-  preview: { flex: 1, fontSize: 16, color: colors.sub, lineHeight: 22 },
+  bar: { width: 2, borderRadius: 1, backgroundColor: colors.primary, marginRight: 12 },
+  preview: { flex: 1, fontSize: 15, color: colors.sub, lineHeight: 19 },
   previewUnread: { color: colors.text, fontWeight: '600' },
   dot: { width: 9, height: 9, borderRadius: 5, backgroundColor: colors.primary, alignSelf: 'center', marginLeft: 10 },
 });

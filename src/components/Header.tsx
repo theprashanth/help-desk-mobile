@@ -65,7 +65,7 @@ export function RoundButton({ icon, onPress, label }: { icon: keyof typeof Ionic
 }
 
 const s = StyleSheet.create({
-  wrap: { backgroundColor: colors.header, paddingHorizontal: 14, paddingBottom: 12 },
+  wrap: { backgroundColor: colors.header, paddingHorizontal: 14, paddingBottom: 10 },
   row: { flexDirection: 'row', alignItems: 'center', minHeight: 40 },
   side: { width: 86, justifyContent: 'center' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },

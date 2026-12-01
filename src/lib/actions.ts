@@ -1,6 +1,6 @@
 import { api } from './api';
 import { getState, patchConversation, upsertConversation } from './store';
-import type { Conversation } from './types';
+import type { Conversation, Priority } from './types';
 
 /** Change a conversation; the list updates at once and is put back if the server says no. */
 async function update(id: string, patch: Partial<Conversation>, call: () => Promise<Conversation | null>) {
@@ -23,4 +23,5 @@ export const snoozeConversation = (id: string, until: string) => update(id, { sn
 export const unsnoozeConversation = (id: string) => update(id, { snoozedUntil: null }, () => put(id, { snoozedUntil: null }));
 export const assignConversation = (id: string, agentId: string | null) =>
   update(id, { assignedAgentId: agentId || undefined }, () => api<Conversation>(`/tickets/${id}/assign`, { method: 'PUT', body: { agentId } }));
+export const setPriority = (id: string, priority: Priority) => update(id, { priority }, () => put(id, { priority }));
 export const assignTeam = (id: string, teamId: string | null) => update(id, { teamId: teamId || undefined }, () => put(id, { teamId }));

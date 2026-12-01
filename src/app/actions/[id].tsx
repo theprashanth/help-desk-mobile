@@ -6,7 +6,16 @@ import { Avatar } from '../../components/Avatar';
 import { Header } from '../../components/Header';
 import { Sheet, SheetRow } from '../../components/Sheet';
 import { SnoozePicker } from '../../components/SnoozePicker';
-import { assignConversation, assignTeam, closeConversation, reopenConversation, unsnoozeConversation } from '../../lib/actions';
+import { assignConversation, assignTeam, closeConversation, reopenConversation, setPriority, unsnoozeConversation } from '../../lib/actions';
+import type { Priority } from '../../lib/types';
+
+const PRIORITIES: { key: Priority; label: string; color: string }[] = [
+  { key: 'critical', label: 'Urgent', color: '#DC2626' },
+  { key: 'high', label: 'High', color: '#EA580C' },
+  { key: 'medium', label: 'Medium', color: '#CA8A04' },
+  { key: 'low', label: 'Low', color: '#2563EB' },
+  { key: 'none', label: 'No priority', color: '#9CA3AF' },
+];
 import { customerName, fmtWhen, isSnoozed } from '../../lib/format';
 import { useApp } from '../../lib/store';
 import { colors } from '../../theme';
@@ -37,7 +46,7 @@ export default function Actions() {
   const teams = useApp(s => s.teams);
   const server = useApp(s => s.server);
   const [snoozing, setSnoozing] = useState(false);
-  const [assigning, setAssigning] = useState<null | 'teammate' | 'team'>(null);
+  const [assigning, setAssigning] = useState<null | 'teammate' | 'team' | 'priority'>(null);
 
   if (!conv) return <View style={{ flex: 1 }}><Header back title="Actions" /></View>;
 
@@ -71,6 +80,10 @@ export default function Actions() {
           ) : !closed ? (
             <Row icon="time-outline" label="Snooze" color={colors.snooze} onPress={() => setSnoozing(true)} testID="action-snooze" />
           ) : null}
+          <Row icon={conv.priority && conv.priority !== 'none' ? 'flag' : 'flag-outline'} label={conv.priority && conv.priority !== 'none' ? 'Priority' : 'Mark as priority'}
+            value={conv.priority && conv.priority !== 'none' ? PRIORITIES.find(p => p.key === conv.priority)?.label : undefined}
+            color={conv.priority && conv.priority !== 'none' ? PRIORITIES.find(p => p.key === conv.priority)?.color : colors.text}
+            onPress={() => setAssigning('priority')} testID="action-priority" />
           <Row icon="person-outline" label="Assign" value={assignee ? (assignee.id === me?.id ? 'You' : assignee.name) : 'Unassigned'} onPress={() => setAssigning('teammate')} testID="action-assign" />
           <Row icon="people-outline" label="Team" value={team ? team.name : 'No team'} onPress={() => setAssigning('team')} testID="action-team" />
           <Row icon="share-outline" label="Share conversation" onPress={share} />
@@ -101,6 +114,14 @@ export default function Actions() {
         ))}
         <SheetRow label="Unassigned" selected={!conv.assignedAgentId} icon={<Ionicons name="remove-circle-outline" size={30} color={colors.faint} />}
           onPress={() => { setAssigning(null); run(() => assignConversation(id, null), 'unassign'); }} />
+      </Sheet>
+
+      <Sheet visible={assigning === 'priority'} onClose={() => setAssigning(null)} title="Priority">
+        {PRIORITIES.map(p => (
+          <SheetRow key={p.key} label={p.label} selected={(conv.priority || 'none') === p.key}
+            icon={<Ionicons name={p.key === 'none' ? 'flag-outline' : 'flag'} size={22} color={p.color} />}
+            onPress={() => { setAssigning(null); run(() => setPriority(id, p.key), 'change priority'); }} />
+        ))}
       </Sheet>
 
       <Sheet visible={assigning === 'team'} onClose={() => setAssigning(null)} title="Team inbox">

@@ -1,4 +1,5 @@
 // Shapes used by the help-desk server (subset of help-desk/shared/src/types.ts).
+export type Priority = 'none' | 'low' | 'medium' | 'high' | 'critical';
 export type TicketStatus = 'open' | 'waiting' | 'resolved' | 'closed' | 'archived' | 'merged';
 
 export interface Agent {
@@ -30,7 +31,7 @@ export interface Message {
 
 export interface Conversation {
   id: string; ticketNumber: string; customer: Customer; assignedAgentId?: string; status: TicketStatus;
-  lastMessageSnippet?: string; unreadCountAgent: number; snoozedUntil?: string | null;
+  priority?: Priority; lastMessageSnippet?: string; unreadCountAgent: number; snoozedUntil?: string | null;
   kind?: 'conversation' | 'ticket' | 'issue'; title?: string; createdByAgentId?: string;
   lastMessageFrom?: 'customer' | 'team'; lastMessageAt?: string; teamId?: string; aiAgent?: { state: string }; mergedInto?: unknown;
   channel?: 'messenger' | 'email'; tags?: string[]; createdAt: string; updatedAt: string;

@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { activityAt, customerName, plain, timeAgoLong } from '../lib/format';
@@ -11,6 +12,7 @@ function RowInner({ c, onPress }: { c: Conversation; onPress: () => void }) {
   const unread = c.unreadCountAgent > 0;
   const fromTeam = c.lastMessageFrom === 'team';
   const snippet = plain(c.lastMessageSnippet) || (c.title ? c.title : 'No messages yet');
+  const hasAttachment = /attachment|\.(png|jpe?g|gif|pdf)\b/i.test(c.lastMessageSnippet || '');
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [s.row, pressed && { backgroundColor: '#F6F7F9' }]} testID={`conv-${c.id}`}>
       <View style={s.top}>
@@ -23,6 +25,7 @@ function RowInner({ c, onPress }: { c: Conversation; onPress: () => void }) {
         <Text numberOfLines={2} style={[s.preview, unread && s.previewUnread]}>
           {fromTeam ? 'You: ' : ''}{snippet}
         </Text>
+        {hasAttachment ? <Ionicons name="attach" size={22} color={colors.faint} style={s.clip} /> : null}
         {unread ? <View style={s.dot} /> : null}
       </View>
     </Pressable>
@@ -33,11 +36,12 @@ export const ConversationRow = memo(RowInner, (a, b) => a.c === b.c);
 
 const s = StyleSheet.create({
   row: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 16, backgroundColor: '#fff' },
-  top: { flexDirection: 'row', alignItems: 'center' },
-  name: { flex: 1, fontSize: 17, color: colors.text, marginLeft: 14, lineHeight: 22 },
+  top: { flexDirection: 'row', alignItems: 'flex-start' },
+  name: { flex: 1, fontSize: 17, fontWeight: '500', color: colors.text, marginLeft: 14, lineHeight: 22, marginTop: 1 },
   bold: { fontWeight: '700' },
-  time: { fontSize: 15, color: colors.faint, marginLeft: 10, alignSelf: 'flex-start', marginTop: 2 },
-  previewRow: { flexDirection: 'row', marginTop: 12, alignItems: 'stretch' },
+  time: { fontSize: 15, color: colors.sub, marginLeft: 10, marginTop: 2 },
+  previewRow: { flexDirection: 'row', marginTop: 10, alignItems: 'stretch' },
+  clip: { alignSelf: 'flex-end', marginLeft: 8, transform: [{ rotate: '45deg' }] },
   bar: { width: 2.5, borderRadius: 2, backgroundColor: colors.primary, marginRight: 12 },
   preview: { flex: 1, fontSize: 16, color: colors.sub, lineHeight: 22 },
   previewUnread: { color: colors.text, fontWeight: '600' },

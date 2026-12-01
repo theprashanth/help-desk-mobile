@@ -29,7 +29,7 @@ function PillBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
                 if (!focused && !e.defaultPrevented) navigateToTab(route.key);
               }}
               style={[s.item, focused && s.itemOn]}>
-              <MaterialCommunityIcons name={meta.icon} size={27} color={focused ? colors.primary : colors.text} />
+              <MaterialCommunityIcons name={meta.icon} size={25} color={focused ? colors.primary : '#3A4150'} />
             </Pressable>
           );
         })}
@@ -59,5 +59,5 @@ const s = StyleSheet.create({
     shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 8,
   },
   item: { width: 64, height: 52, alignItems: 'center', justifyContent: 'center', borderRadius: 26 },
-  itemOn: { backgroundColor: '#EEEFF2' },
+  itemOn: { backgroundColor: '#F0F1F4' },
 });

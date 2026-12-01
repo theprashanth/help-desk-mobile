@@ -97,7 +97,7 @@ export default function Inbox() {
 
 const s = StyleSheet.create({
   picker: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 4 },
-  pickerText: { color: '#fff', fontWeight: '600', fontSize: 19, maxWidth: 180 },
+  pickerText: { color: '#fff', fontWeight: '500', fontSize: 19, maxWidth: 180 },
   offline: { backgroundColor: 'rgba(0,0,0,0.2)', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3, alignSelf: 'flex-start' },
   offlineText: { color: '#fff', fontSize: 11, fontWeight: '600' },
   tabs: { backgroundColor: colors.screen, paddingHorizontal: 16, paddingTop: 12 },
@@ -105,7 +105,7 @@ const s = StyleSheet.create({
   count: { fontSize: 16, color: colors.sub },
   sort: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   sortText: { color: colors.primary, fontSize: 16 },
-  sep: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line },
+  sep: { height: StyleSheet.hairlineWidth, backgroundColor: '#EEF0F3' },
   empty: { alignItems: 'center', marginTop: 80, gap: 10 },
   emptyText: { color: colors.sub, fontSize: 15 },
   error: { color: colors.danger, paddingHorizontal: 16, paddingTop: 8 },

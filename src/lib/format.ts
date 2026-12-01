@@ -17,13 +17,14 @@ export const timeAgoLong = (iso?: string) => {
   return !t ? '' : t === 'now' ? 'just now' : /\d[mhdw]$/.test(t) ? `${t} ago` : t;
 };
 
-/** Real name, or "Guest #ab12" for anonymous visitors. */
+/** Real name, else email, else the visitor id (like Intercom). */
 export function customerName(c?: Pick<Customer, 'id' | 'name' | 'email'> | null): string {
   if (!c) return 'Unknown';
   const n = (c.name || '').trim();
   if (n && !/^(guest|visitor|anonymous)$/i.test(n) && !/^guest[_ ]/i.test(n)) return n;
   if (c.email) return c.email;
-  return `Guest #${(c.id || '').replace(/^guest_/, '').slice(-4)}`;
+  // Like Intercom: anonymous visitors show their id
+  return (c as any).externalId || c.id || 'Unknown';
 }
 
 export function initials(name: string): string {

@@ -59,7 +59,7 @@ export function HeaderPill({ label, onPress }: { label: string; onPress: () => v
 export function RoundButton({ icon, onPress, label }: { icon: keyof typeof Ionicons.glyphMap; onPress: () => void; label: string }) {
   return (
     <Pressable onPress={onPress} accessibilityLabel={label} style={({ pressed }) => [s.round, pressed && { opacity: 0.7 }]}>
-      <Ionicons name={icon} size={20} color={colors.headerText} />
+      <Ionicons name={icon} size={22} color="#0B1220" />
     </Pressable>
   );
 }
@@ -74,5 +74,5 @@ const s = StyleSheet.create({
   back: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
   pill: { backgroundColor: 'rgba(255,255,255,0.22)', borderRadius: 20, paddingHorizontal: 16, paddingVertical: 10 },
   pillText: { color: colors.headerText, fontWeight: '500', fontSize: 16 },
-  round: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
+  round: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#5B8CFF', alignItems: 'center', justifyContent: 'center' },
 });

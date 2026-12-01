@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { priorityMeta } from '../lib/priority';
 import { activityAt, customerName, plain, timeAgoLong } from '../lib/format';
 import type { Conversation } from '../lib/types';
 import { colors } from '../theme';
@@ -11,6 +12,7 @@ function RowInner({ c, onPress }: { c: Conversation; onPress: () => void }) {
   const name = customerName(c.customer);
   const unread = c.unreadCountAgent > 0;
   const fromTeam = c.lastMessageFrom === 'team';
+  const pri = priorityMeta(c.priority);
   const snippet = plain(c.lastMessageSnippet) || (c.title ? c.title : 'No messages yet');
   const hasAttachment = /attachment|\.(png|jpe?g|gif|pdf)\b/i.test(c.lastMessageSnippet || '');
   return (
@@ -18,7 +20,15 @@ function RowInner({ c, onPress }: { c: Conversation; onPress: () => void }) {
       <View style={s.top}>
         <Avatar name={name} seed={c.customer.id} size={46} />
         <Text numberOfLines={2} style={[s.name, unread && s.bold]}>{name}</Text>
-        <Text style={[s.time, unread && { color: colors.primary, fontWeight: '600' }]}>{timeAgoLong(activityAt(c))}</Text>
+        <View style={s.right}>
+          <Text style={[s.time, unread && { color: colors.primary, fontWeight: '600' }]}>{timeAgoLong(activityAt(c))}</Text>
+          {pri || c.starred ? (
+            <View style={s.badges}>
+              {c.starred ? <Ionicons name="star" size={15} color="#EAB308" /> : null}
+              {pri ? <Ionicons name="flag" size={15} color={pri.color} accessibilityLabel={`${pri.label} priority`} /> : null}
+            </View>
+          ) : null}
+        </View>
       </View>
       <View style={s.previewRow}>
         {fromTeam ? <View style={s.bar} /> : null}
@@ -39,7 +49,9 @@ const s = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'flex-start' },
   name: { flex: 1, fontSize: 17, fontWeight: '500', color: colors.text, marginLeft: 14, lineHeight: 22, marginTop: 1 },
   bold: { fontWeight: '700' },
-  time: { fontSize: 15, color: colors.sub, marginLeft: 10, marginTop: 2 },
+  right: { alignItems: 'flex-end', marginLeft: 10 },
+  badges: { flexDirection: 'row', gap: 6, marginTop: 6 },
+  time: { fontSize: 15, color: colors.sub, marginTop: 2 },
   previewRow: { flexDirection: 'row', marginTop: 10, alignItems: 'stretch' },
   clip: { alignSelf: 'flex-end', marginLeft: 8, transform: [{ rotate: '45deg' }] },
   bar: { width: 2.5, borderRadius: 2, backgroundColor: colors.primary, marginRight: 12 },

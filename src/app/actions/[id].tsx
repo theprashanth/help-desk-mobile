@@ -6,16 +6,8 @@ import { Avatar } from '../../components/Avatar';
 import { Header } from '../../components/Header';
 import { Sheet, SheetRow } from '../../components/Sheet';
 import { SnoozePicker } from '../../components/SnoozePicker';
-import { assignConversation, assignTeam, closeConversation, reopenConversation, setPriority, unsnoozeConversation } from '../../lib/actions';
-import type { Priority } from '../../lib/types';
-
-const PRIORITIES: { key: Priority; label: string; color: string }[] = [
-  { key: 'critical', label: 'Urgent', color: '#DC2626' },
-  { key: 'high', label: 'High', color: '#EA580C' },
-  { key: 'medium', label: 'Medium', color: '#CA8A04' },
-  { key: 'low', label: 'Low', color: '#2563EB' },
-  { key: 'none', label: 'No priority', color: '#9CA3AF' },
-];
+import { assignConversation, assignTeam, closeConversation, reopenConversation, setPriority, setStarred, unsnoozeConversation } from '../../lib/actions';
+import { PRIORITIES } from '../../lib/priority';
 import { customerName, fmtWhen, isSnoozed } from '../../lib/format';
 import { useApp } from '../../lib/store';
 import { colors } from '../../theme';
@@ -84,6 +76,8 @@ export default function Actions() {
             value={conv.priority && conv.priority !== 'none' ? PRIORITIES.find(p => p.key === conv.priority)?.label : undefined}
             color={conv.priority && conv.priority !== 'none' ? PRIORITIES.find(p => p.key === conv.priority)?.color : colors.text}
             onPress={() => setAssigning('priority')} testID="action-priority" />
+          <Row icon={conv.starred ? 'star' : 'star-outline'} label={conv.starred ? 'Unstar' : 'Star'} color={conv.starred ? '#EAB308' : colors.text}
+            onPress={() => run(() => setStarred(id, !conv.starred), conv.starred ? 'unstar' : 'star')} testID="action-star" />
           <Row icon="person-outline" label="Assign" value={assignee ? (assignee.id === me?.id ? 'You' : assignee.name) : 'Unassigned'} onPress={() => setAssigning('teammate')} testID="action-assign" />
           <Row icon="people-outline" label="Team" value={team ? team.name : 'No team'} onPress={() => setAssigning('team')} testID="action-team" />
           <Row icon="share-outline" label="Share conversation" onPress={share} />

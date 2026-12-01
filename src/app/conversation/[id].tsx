@@ -11,6 +11,7 @@ import { MessageItem } from '../../components/MessageItem';
 import { absUrl } from '../../lib/api';
 import { loadConversation, loadMessages, markSeen, sendMessage, uploadImage } from '../../lib/conversation';
 import { customerName, isSnoozed } from '../../lib/format';
+import { priorityMeta } from '../../lib/priority';
 import { setViewingConversation } from '../../lib/socket';
 import { useApp } from '../../lib/store';
 import type { Attachment, Message } from '../../lib/types';
@@ -101,7 +102,13 @@ export default function ConversationScreen() {
         title={
           <View>
             <Text style={s.title} numberOfLines={1}>{name}</Text>
-            {status ? <Text style={s.subtitle} numberOfLines={1}>{status}</Text> : null}
+            {status || priorityMeta(conv?.priority) || conv?.starred ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 1 }}>
+                {conv?.starred ? <Ionicons name="star" size={12} color="#FDE047" /> : null}
+                {priorityMeta(conv?.priority) ? <><Ionicons name="flag" size={12} color="#fff" /><Text style={s.subtitle}>{priorityMeta(conv?.priority)!.label}</Text></> : null}
+                {status ? <Text style={s.subtitle} numberOfLines={1}>{status}</Text> : null}
+              </View>
+            ) : null}
           </View>
         }
         onTitlePress={conv ? () => router.push(`/profile/${conv.customer.id}`) : undefined}

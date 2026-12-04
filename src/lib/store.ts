@@ -1,3 +1,4 @@
+import Constants from 'expo-constants';
 import { useSyncExternalStore } from 'react';
 import type { Agent, Conversation, Message, SnoozePreset, Team } from './types';
 
@@ -21,7 +22,7 @@ export interface AppState {
 
 let state: AppState = {
   ready: false,
-  server: 'http://localhost:3000',
+  server: String((Constants.expoConfig?.extra as any)?.serverUrl || '').trim().replace(/\/+$/, '') || 'http://localhost:3000',
   token: null,
   agent: null,
   conversations: {},

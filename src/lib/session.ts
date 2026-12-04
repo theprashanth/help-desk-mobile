@@ -1,5 +1,5 @@
 import * as SecureStore from 'expo-secure-store';
-import { api, normalizeServer, setUnauthorizedHandler } from './api';
+import { api, FIXED_SERVER, normalizeServer, setUnauthorizedHandler } from './api';
 import { registerForPush, unregisterForPush } from './push';
 import { connectSocket, disconnectSocket } from './socket';
 import { getState, setState } from './store';
@@ -15,15 +15,31 @@ export async function restoreSession() {
       SecureStore.getItemAsync(K.agent), SecureStore.getItemAsync(K.prefs),
     ]);
     const prefs = prefsJson ? { ...getState().prefs, ...JSON.parse(prefsJson) } : getState().prefs;
-    setState({ server: server || getState().server, token: token || null, agent: agentJson ? JSON.parse(agentJson) : null, prefs });
+    setState({ server: FIXED_SERVER || server || getState().server, token: token || null, agent: agentJson ? JSON.parse(agentJson) : null, prefs });
     if (token) startSignedIn();
   } catch { /* nothing saved */ }
   setState({ ready: true });
 }
 
-export async function signIn(serverInput: string, email: string, password: string) {
-  const server = normalizeServer(serverInput);
-  const res = await api<{ token: string; agent?: Agent; user?: Agent }>('/auth/login', { body: { email: email.trim(), password }, server, token: null });
+type LoginAnswer = { token?: string; agent?: Agent; user?: Agent; twoFactorRequired?: boolean; ticket?: string };
+
+/** Email and password. Returns a ticket when the account has two-factor sign-in on (then call signInWithCode). */
+export async function signIn(serverInput: string, email: string, password: string): Promise<{ ticket: string } | null> {
+  const server = FIXED_SERVER || normalizeServer(serverInput);
+  const res = await api<LoginAnswer>('/auth/login', { body: { email: email.trim(), password }, server, token: null });
+  if (res.twoFactorRequired && res.ticket) { setState({ server }); return { ticket: res.ticket }; }
+  await finishSignIn(server, res);
+  return null;
+}
+
+/** Second step: a 6-digit code from the authenticator app, or a backup code. */
+export async function signInWithCode(ticket: string, code: string) {
+  const server = getState().server;
+  const res = await api<LoginAnswer>('/auth/login/2fa', { body: { ticket, code: code.replace(/\s+/g, '') }, server, token: null });
+  await finishSignIn(server, res);
+}
+
+async function finishSignIn(server: string, res: LoginAnswer) {
   const agent = res.agent || res.user;
   if (!res.token || !agent) throw new Error('Unexpected answer from the server.');
   await Promise.all([

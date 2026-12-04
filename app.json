@@ -54,7 +54,8 @@
       ]
     ],
     "extra": {
-      "serverUrl": ""
+      "serverUrl": "",
+      "appId": ""
     }
   }
 }

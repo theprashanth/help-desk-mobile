@@ -18,7 +18,10 @@ export interface AppState {
   tagNames: string[];
   socketConnected: boolean;
   prefs: { sound: boolean; vibrate: boolean };
+  brand: Brand | null;         // workspace name and logo (Settings › Messenger in the dashboard)
 }
+
+export interface Brand { name: string; logo?: string }
 
 let state: AppState = {
   ready: false,
@@ -35,6 +38,7 @@ let state: AppState = {
   tagNames: [],
   socketConnected: false,
   prefs: { sound: true, vibrate: true },
+  brand: null,
 };
 
 const listeners = new Set<() => void>();

@@ -1,22 +1,24 @@
 import * as SecureStore from 'expo-secure-store';
-import { api, FIXED_SERVER, normalizeServer, setUnauthorizedHandler } from './api';
+import { api, APP_ID, FIXED_SERVER, normalizeServer, setUnauthorizedHandler } from './api';
 import { registerForPush, unregisterForPush } from './push';
 import { connectSocket, disconnectSocket } from './socket';
-import { getState, setState } from './store';
+import { getState, setState, type Brand } from './store';
 import type { Agent, Conversation, SnoozePreset, Team } from './types';
 
-const K = { server: 'server', token: 'token', agent: 'agent', prefs: 'prefs' };
+const K = { server: 'server', token: 'token', agent: 'agent', prefs: 'prefs', brand: 'brand' };
 
 /** Read the saved sign-in (if any) when the app starts. */
 export async function restoreSession() {
   try {
-    const [server, token, agentJson, prefsJson] = await Promise.all([
+    const [server, token, agentJson, prefsJson, brandJson] = await Promise.all([
       SecureStore.getItemAsync(K.server), SecureStore.getItemAsync(K.token),
-      SecureStore.getItemAsync(K.agent), SecureStore.getItemAsync(K.prefs),
+      SecureStore.getItemAsync(K.agent), SecureStore.getItemAsync(K.prefs), SecureStore.getItemAsync(K.brand),
     ]);
+    if (brandJson) setState({ brand: JSON.parse(brandJson) });
     const prefs = prefsJson ? { ...getState().prefs, ...JSON.parse(prefsJson) } : getState().prefs;
     setState({ server: FIXED_SERVER || server || getState().server, token: token || null, agent: agentJson ? JSON.parse(agentJson) : null, prefs });
     if (token) startSignedIn();
+    else if (APP_ID) loadBrand(); // Sign in shows the logo before anyone has signed in
   } catch { /* nothing saved */ }
   setState({ ready: true });
 }
@@ -88,7 +90,22 @@ export async function refreshConversations() {
     .then(r => setState({ mentionIds: r.mentions?.conversationIds || [] })).catch(() => {});
 }
 
+/** The workspace's name and logo, as the Messenger shows them (Settings › Messenger in the dashboard). Kept for the next launch. */
+export async function loadBrand() {
+  const { token } = getState();
+  const path = token ? '/workspace/public' : APP_ID ? `/workspace/public?appId=${encodeURIComponent(APP_ID)}` : null;
+  if (!path) return;
+  try {
+    const ws = await api<{ name?: string; messenger?: { logoUrl?: string } }>(path);
+    if (!ws?.name) return;
+    const brand: Brand = { name: ws.name, ...(ws.messenger?.logoUrl ? { logo: ws.messenger.logoUrl } : {}) };
+    setState({ brand });
+    await SecureStore.setItemAsync(K.brand, JSON.stringify(brand));
+  } catch { /* keep the saved one */ }
+}
+
 export async function refreshReferenceData() {
+  loadBrand();
   const [profile, agents, teams, ws] = await Promise.all([
     api<Agent>('/auth/profile').catch(() => null),
     api<Agent[]>('/auth/agents').catch(() => [] as Agent[]),

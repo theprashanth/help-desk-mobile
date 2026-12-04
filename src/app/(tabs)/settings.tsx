@@ -28,6 +28,7 @@ export default function Settings() {
   const agent = useApp(s => s.agent);
   const server = useApp(s => s.server);
   const prefs = useApp(s => s.prefs);
+  const brand = useApp(s => s.brand);
   const connected = useApp(s => s.socketConnected);
   const [savingAway, setSavingAway] = useState(false);
 
@@ -83,7 +84,7 @@ export default function Settings() {
           {FIXED_SERVER ? null : <Row icon="server-outline" label="Server" sub={server} />}
           <Row icon="log-out-outline" label="Sign out" danger onPress={confirmSignOut} />
         </View>
-        <Text style={s.version}>Chai Shots mobile {Constants.expoConfig?.version || ''}</Text>
+        <Text style={s.version}>{brand?.name ? `${brand.name} · ` : ''}Version {Constants.expoConfig?.version || ''}</Text>
       </ScrollView>
     </View>
   );

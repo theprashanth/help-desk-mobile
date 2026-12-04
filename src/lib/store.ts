@@ -18,7 +18,10 @@ export interface AppState {
   tagNames: string[];
   socketConnected: boolean;
   prefs: { sound: boolean; vibrate: boolean };
+  brand: Brand | null;         // workspace name and logo (Settings › Messenger in the dashboard)
 }
+
+export interface Brand { name: string; logo?: string }
 
 let state: AppState = {
   ready: false,
@@ -35,6 +38,7 @@ let state: AppState = {
   tagNames: [],
   socketConnected: false,
   prefs: { sound: true, vibrate: true },
+  brand: null,
 };
 
 const listeners = new Set<() => void>();
@@ -58,7 +62,7 @@ export function upsertConversation(c: Conversation) {
   setState(s => {
     const prev = s.conversations[c.id];
     // List-only field the single-conversation payloads don't carry
-    const merged = { ...prev, ...c, lastMessageFrom: c.lastMessageFrom ?? prev?.lastMessageFrom, lastMessageAt: c.lastMessageAt ?? prev?.lastMessageAt };
+    const merged = { ...prev, ...c, lastMessageFrom: c.lastMessageFrom ?? prev?.lastMessageFrom, lastMessageAt: c.lastMessageAt ?? prev?.lastMessageAt, lastMessageBy: c.lastMessageBy ?? prev?.lastMessageBy };
     return { conversations: { ...s.conversations, [c.id]: merged } };
   });
 }

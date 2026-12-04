@@ -22,6 +22,9 @@ export const FIXED_SERVER: string | null = (() => {
   return v ? normalizeServer(v) : null;
 })();
 
+/** The workspace's Messenger App ID (app.json › expo.extra.appId): lets Sign in show your logo before anyone has signed in. */
+export const APP_ID: string = String((Constants.expoConfig?.extra as any)?.appId || '').trim();
+
 /** Server paths like /uploads/x.png → full address. */
 export function absUrl(u?: string | null): string | undefined {
   if (!u) return undefined;

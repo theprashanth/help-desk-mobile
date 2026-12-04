@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { FIXED_SERVER } from '../lib/api';
+import { absUrl, FIXED_SERVER } from '../lib/api';
 import { signIn, signInWithCode } from '../lib/session';
 import { useApp } from '../lib/store';
 import { colors } from '../theme';
@@ -9,6 +11,7 @@ import { colors } from '../theme';
 export default function SignIn() {
   const insets = useSafeAreaInsets();
   const savedServer = useApp(s => s.server);
+  const brand = useApp(s => s.brand);
   const [server, setServer] = useState(savedServer);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -48,8 +51,10 @@ export default function SignIn() {
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.header }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={[s.wrap, { paddingTop: insets.top + 48, paddingBottom: insets.bottom + 24 }]} keyboardShouldPersistTaps="handled">
-        <View style={s.logo}><Text style={s.logoText}>☕</Text></View>
-        <Text style={s.brand}>Chai Shots</Text>
+        {brand?.logo
+          ? <View style={[s.logo, s.logoImageWrap]}><Image source={{ uri: absUrl(brand.logo) }} style={s.logoImage} contentFit="contain" /></View>
+          : <View style={s.logo}><Ionicons name="chatbubbles" size={32} color="#fff" /></View>}
+        {brand?.name ? <Text style={s.brand}>{brand.name}</Text> : null}
         <Text style={s.tag}>Sign in to your team inbox</Text>
 
         {ticket ? (
@@ -103,7 +108,8 @@ export default function SignIn() {
 const s = StyleSheet.create({
   wrap: { paddingHorizontal: 22, alignItems: 'stretch' },
   logo: { alignSelf: 'center', width: 64, height: 64, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' },
-  logoText: { fontSize: 32 },
+  logoImageWrap: { backgroundColor: '#fff', overflow: 'hidden' },
+  logoImage: { width: 48, height: 48 },
   brand: { color: '#fff', fontSize: 26, fontWeight: '800', textAlign: 'center', marginTop: 14 },
   tag: { color: 'rgba(255,255,255,0.85)', fontSize: 15, textAlign: 'center', marginTop: 4, marginBottom: 28 },
   card: { backgroundColor: '#fff', borderRadius: 18, padding: 20 },

@@ -32,7 +32,18 @@ Put your live address in [`app.json`](app.json) before building the app for your
 "extra": { "serverUrl": "https://help.yourcompany.com" }
 ```
 
-With it set, the Server field is gone from Sign in and Settings and the app always uses that address.
+Add your Messenger App ID too (Settings › Messenger Live Chat › Install) so Sign in shows your logo and
+company name before anyone has signed in:
+
+```json
+"extra": { "serverUrl": "https://help.yourcompany.com", "appId": "YOUR_APP_ID" }
+```
+
+The logo and name come from the dashboard (Settings › Messenger › Appearance, and the workspace name), so
+changing them there changes the app too. The app's home-screen icon and its name under the icon are
+part of the build: replace the images in `assets/` and `name` in `app.json`, then build again.
+
+With `serverUrl` set, the Server field is gone from Sign in and Settings and the app always uses that address.
 Leave it empty (`""`) while developing: the sign-in screen then asks for the address.
 
 ## Run it on your Mac (iOS Simulator)

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { Avatar } from '../../components/Avatar';
 import { Header } from '../../components/Header';
-import { api } from '../../lib/api';
+import { api, FIXED_SERVER } from '../../lib/api';
 import { saveAgent, savePrefs, signOut } from '../../lib/session';
 import { useApp } from '../../lib/store';
 import type { Agent } from '../../lib/types';
@@ -80,7 +80,7 @@ export default function Settings() {
 
         <Text style={s.section}>ACCOUNT</Text>
         <View style={s.card}>
-          <Row icon="server-outline" label="Server" sub={server} />
+          {FIXED_SERVER ? null : <Row icon="server-outline" label="Server" sub={server} />}
           <Row icon="log-out-outline" label="Sign out" danger onPress={confirmSignOut} />
         </View>
         <Text style={s.version}>Chai Shots mobile {Constants.expoConfig?.version || ''}</Text>

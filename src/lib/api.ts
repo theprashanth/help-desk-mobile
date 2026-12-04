@@ -1,3 +1,4 @@
+import Constants from 'expo-constants';
 import { getState } from './store';
 
 export class ApiError extends Error {
@@ -14,6 +15,12 @@ export function normalizeServer(input: string): string {
   if (!/^https?:\/\//i.test(s)) s = (/^(localhost|127\.|10\.|192\.168\.|172\.)/.test(s) ? 'http://' : 'https://') + s;
   return s;
 }
+
+/** The server this build always uses (app.json › expo.extra.serverUrl). Empty = the sign-in screen asks for it. */
+export const FIXED_SERVER: string | null = (() => {
+  const v = String((Constants.expoConfig?.extra as any)?.serverUrl || '').trim();
+  return v ? normalizeServer(v) : null;
+})();
 
 /** Server paths like /uploads/x.png → full address. */
 export function absUrl(u?: string | null): string | undefined {

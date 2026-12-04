@@ -9,7 +9,7 @@ Built with Expo (SDK 58) + React Native + TypeScript, one codebase for iOS and A
 
 | Screen | What you can do |
 | --- | --- |
-| **Sign in** | Server address, email, password. You stay signed in (the token is kept in the phone's secure storage). |
+| **Sign in** | Email and password, then a 6-digit code (or a backup code) for accounts with two-factor sign-in. The server address is built in (see below) or, in a build without one, typed here. You stay signed in (the token is kept in the phone's secure storage). |
 | **Inbox** | Pick an inbox (Your inbox, Mentions, Created by you, All, Unassigned, each team) with counts · Open / Snoozed / Closed · Newest / Oldest · pull to refresh · live updates. Swipe a row left: Open → Snooze / Close, Snoozed → Unsnooze / Close, Closed → Reopen. |
 | **Conversation** | Customer bubbles (grey, "Sent from Chrome on macOS · 4h ago"), team bubbles (blue, "Seen"), internal notes (yellow), event lines, inline images. Reply bar: **Aa** switches Reply ↔ Note, **GIF**, **photo** (camera or library), Reply button. Messages appear instantly and new ones arrive live. |
 | **Actions** | Close / Reopen, Snooze, Assign (you, a teammate, unassigned), Team, Share conversation, open the customer. |
@@ -23,6 +23,17 @@ Left out on purpose (use the desktop dashboard): knowledge base, chat flows, AI 
 analytics, macros, issues, imports, workspace settings.
 
 **Change the header colour** in one place: `HEADER_BLUE` in [`src/theme.ts`](src/theme.ts).
+
+## Your server's address
+
+Put your live address in [`app.json`](app.json) before building the app for your team:
+
+```json
+"extra": { "serverUrl": "https://help.yourcompany.com" }
+```
+
+With it set, the Server field is gone from Sign in and Settings and the app always uses that address.
+Leave it empty (`""`) while developing: the sign-in screen then asks for the address.
 
 ## Run it on your Mac (iOS Simulator)
 

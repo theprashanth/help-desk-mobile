@@ -52,6 +52,9 @@
           "color": "#1F5BFF"
         }
       ]
-    ]
+    ],
+    "extra": {
+      "serverUrl": ""
+    }
   }
 }

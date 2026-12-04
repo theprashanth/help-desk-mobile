@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { priorityMeta } from '../lib/priority';
+import { useApp } from '../lib/store';
 import { activityAt, customerName, plain, timeAgoLong } from '../lib/format';
 import type { Conversation } from '../lib/types';
 import { colors } from '../theme';
@@ -12,6 +13,12 @@ function RowInner({ c, onPress }: { c: Conversation; onPress: () => void }) {
   const name = customerName(c.customer);
   const unread = c.unreadCountAgent > 0;
   const fromTeam = c.lastMessageFrom === 'team';
+  const meId = useApp(st => st.agent?.id);
+  const teammateIds = useApp(st => st.agents);
+  const by = c.lastMessageBy;
+  // "You:" only for your own messages; a teammate by first name; the bot / AI Agent by its full name
+  const who = !fromTeam ? '' : !by ? 'You' : by.id === meId ? 'You'
+    : teammateIds.some(a => a.id === by.id) ? (by.name || '').trim().split(/\s+/)[0] : (by.name || '').trim();
   const pri = priorityMeta(c.priority);
   const snippet = plain(c.lastMessageSnippet) || (c.title ? c.title : 'No messages yet');
   const hasAttachment = /attachment|\.(png|jpe?g|gif|pdf)\b/i.test(c.lastMessageSnippet || '');
@@ -33,7 +40,7 @@ function RowInner({ c, onPress }: { c: Conversation; onPress: () => void }) {
       <View style={s.previewRow}>
         {fromTeam ? <View style={s.bar} /> : null}
         <Text numberOfLines={2} style={[s.preview, unread && s.previewUnread]}>
-          {fromTeam ? 'You: ' : ''}{snippet}
+          {who ? `${who}: ` : ''}{snippet}
         </Text>
         {hasAttachment ? <Ionicons name="attach" size={22} color={colors.faint} style={s.clip} /> : null}
         {unread ? <View style={s.dot} /> : null}

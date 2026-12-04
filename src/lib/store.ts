@@ -62,7 +62,7 @@ export function upsertConversation(c: Conversation) {
   setState(s => {
     const prev = s.conversations[c.id];
     // List-only field the single-conversation payloads don't carry
-    const merged = { ...prev, ...c, lastMessageFrom: c.lastMessageFrom ?? prev?.lastMessageFrom, lastMessageAt: c.lastMessageAt ?? prev?.lastMessageAt };
+    const merged = { ...prev, ...c, lastMessageFrom: c.lastMessageFrom ?? prev?.lastMessageFrom, lastMessageAt: c.lastMessageAt ?? prev?.lastMessageAt, lastMessageBy: c.lastMessageBy ?? prev?.lastMessageBy };
     return { conversations: { ...s.conversations, [c.id]: merged } };
   });
 }

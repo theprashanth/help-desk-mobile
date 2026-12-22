@@ -75,9 +75,11 @@ setUnauthorizedHandler(() => { signOut(); });
 
 function startSignedIn() {
   connectSocket();
-  refreshConversations();
-  refreshReferenceData();
-  registerForPush();
+  // An expired sign-in already signs out (the 401 handler); the inbox shows other errors when it refreshes
+  // Failed first load: show the (empty) list anyway, so pull-to-refresh can try again
+  refreshConversations().catch(() => setState({ loadedConversations: true }));
+  refreshReferenceData().catch(() => {});
+  Promise.resolve(registerForPush()).catch(() => {});
 }
 
 const PAGE_SIZE = 50;

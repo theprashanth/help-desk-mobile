@@ -10,6 +10,8 @@ export interface AppState {
   agent: Agent | null;
   conversations: Record<string, Conversation>;
   loadedConversations: boolean;
+  /** Closed tab paging, per inbox view and order: where the next page starts (null = all loaded). */
+  closedPages: Record<string, { cursor: string | null; loading?: boolean }>;
   messages: Record<string, Message[]>;
   agents: Agent[];
   teams: Team[];
@@ -30,6 +32,7 @@ let state: AppState = {
   agent: null,
   conversations: {},
   loadedConversations: false,
+  closedPages: {},
   messages: {},
   agents: [],
   teams: [],

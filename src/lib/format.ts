@@ -43,8 +43,9 @@ export type InboxState = 'open' | 'snoozed' | 'closed';
 export const isSnoozed = (c: Pick<Conversation, 'snoozedUntil'>, now = Date.now()) => !!c.snoozedUntil && new Date(c.snoozedUntil).getTime() > now;
 
 export function matchesState(c: Conversation, st: InboxState, now = Date.now()): boolean {
-  const live = c.status === 'open' || c.status === 'waiting';
-  if (st === 'closed') return c.status === 'resolved' || c.status === 'closed';
+  // A reopened Resolved/Closed conversation is back in Open (as on the dashboard)
+  const live = c.status === 'open' || c.status === 'waiting' || (!!c.reopenedAt && (c.status === 'resolved' || c.status === 'closed'));
+  if (st === 'closed') return !live;
   if (!live) return false;
   return st === 'snoozed' ? isSnoozed(c, now) : !isSnoozed(c, now);
 }

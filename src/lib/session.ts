@@ -80,14 +80,56 @@ function startSignedIn() {
   registerForPush();
 }
 
-/** Every conversation the inbox can show (views and tabs filter on the phone). */
+const PAGE_SIZE = 50;
+
+/**
+ * Open and snoozed conversations, all of them (the views and their counts filter on the phone).
+ * Closed ones load a page at a time when the Closed tab is opened (loadClosedPage).
+ */
 export async function refreshConversations() {
-  const list = await api<Conversation[]>('/tickets?status=open,waiting,resolved,closed');
+  const list = await api<Conversation[]>('/tickets?status=open,waiting');
   const map: Record<string, Conversation> = {};
   for (const c of list) map[c.id] = c;
-  setState({ conversations: map, loadedConversations: true });
+  setState({ conversations: map, loadedConversations: true, closedPages: {} });
   api<{ mentions?: { conversationIds: string[] } }>('/inbox/counts')
     .then(r => setState({ mentionIds: r.mentions?.conversationIds || [] })).catch(() => {});
+}
+
+/** The Closed tab's server filters for an inbox view (the same views the phone filters on). */
+function viewQuery(view: string, me?: string): string {
+  if (view === 'yours') return me ? `&assignedAgentId=${encodeURIComponent(me)}` : '';
+  if (view === 'created') return '&createdBy=me';
+  if (view === 'unassigned') return '&assignedAgentId=unassigned';
+  if (view === 'mentions') return '&mentions=me';
+  if (view.startsWith('team:')) return `&team=${encodeURIComponent(view.slice(5))}`;
+  return '';
+}
+
+export const closedKey = (view: string, newestFirst: boolean) => `${view}|${newestFirst ? 'new' : 'old'}`;
+
+/** The next 50 closed conversations for this view and order (the first 50 when none are loaded yet). */
+export async function loadClosedPage(view: string, newestFirst: boolean) {
+  const key = closedKey(view, newestFirst);
+  const page = getState().closedPages[key];
+  if (page?.loading || (page && page.cursor === null)) return;
+  const setPage = (p: { cursor: string | null; loading?: boolean }) => setState(st => ({ closedPages: { ...st.closedPages, [key]: p } }));
+  const cursor = page?.cursor || '0';
+  setPage({ cursor, loading: true });
+  try {
+    const r = await api<Conversation[] | { items: Conversation[]; nextCursor: string | null }>(
+      `/tickets?status=resolved,closed${viewQuery(view, getState().agent?.id)}&sort=last_activity&desc=${newestFirst}&limit=${PAGE_SIZE}&cursor=${cursor}`);
+    // A server from before paging sends every closed conversation as a list
+    const items = Array.isArray(r) ? r : r.items;
+    setState(st => {
+      const map = { ...st.conversations };
+      for (const c of items) if (!map[c.id]) map[c.id] = c;
+      return { conversations: map };
+    });
+    setPage({ cursor: Array.isArray(r) ? null : r.nextCursor });
+  } catch (e) {
+    setPage({ cursor, loading: false });
+    throw e;
+  }
 }
 
 /** The workspace's name and logo, as the Messenger shows them (Settings › Messenger in the dashboard). Kept for the next launch. */

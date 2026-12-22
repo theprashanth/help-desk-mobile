@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { ConversationRow } from '../../components/ConversationRow';
 import { Header, RoundButton } from '../../components/Header';
@@ -9,7 +9,7 @@ import { SnoozePicker } from '../../components/SnoozePicker';
 import { SwipeRow } from '../../components/SwipeRow';
 import { useViews, viewLabel, ViewPicker } from '../../components/ViewPicker';
 import { activityAt, InboxState, matchesState, matchesView } from '../../lib/format';
-import { refreshConversations } from '../../lib/session';
+import { closedKey, loadClosedPage, refreshConversations } from '../../lib/session';
 import { useApp } from '../../lib/store';
 import type { Conversation } from '../../lib/types';
 import { colors } from '../../theme';
@@ -31,6 +31,14 @@ export default function Inbox() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Closed: loaded 50 at a time for this view and order, the first page when the tab opens
+  const closedPage = useApp(s => s.closedPages[closedKey(view, newestFirst)]);
+  const moreClosed = tab === 'closed' && (!closedPage || closedPage.cursor !== null);
+  const loadMore = useCallback(() => {
+    if (tab === 'closed') loadClosedPage(view, newestFirst).then(() => setError(null), (e: any) => setError(e.message));
+  }, [tab, view, newestFirst]);
+  useEffect(() => { if (loaded && tab === 'closed' && !closedPage) loadMore(); }, [loaded, tab, closedPage, loadMore]);
+
   const list = useMemo(() => {
     const now = Date.now();
     const out = Object.values(conversations).filter(c => matchesView(c, view, me, mentionIds) && matchesState(c, tab, now));
@@ -40,9 +48,13 @@ export default function Inbox() {
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    try { await refreshConversations(); setError(null); } catch (e: any) { setError(e.message); }
+    try {
+      await refreshConversations();
+      if (tab === 'closed') await loadClosedPage(view, newestFirst);
+      setError(null);
+    } catch (e: any) { setError(e.message); }
     setRefreshing(false);
-  }, []);
+  }, [tab, view, newestFirst]);
 
   const [snoozing, setSnoozing] = useState<string | null>(null);
   const renderItem = useCallback(({ item }: { item: Conversation }) => (
@@ -69,7 +81,7 @@ export default function Inbox() {
         <Segmented value={tab} onChange={setTab} options={[{ key: 'open', label: 'Open' }, { key: 'snoozed', label: 'Snoozed' }, { key: 'closed', label: 'Closed' }]} />
       </View>
       <View style={s.bar}>
-        <Text style={s.count}>{list.length} {STATE_LABEL[tab]} conversation{list.length === 1 ? '' : 's'}</Text>
+        <Text style={s.count}>{list.length}{moreClosed ? '+' : ''} {STATE_LABEL[tab]} conversation{list.length === 1 && !moreClosed ? '' : 's'}</Text>
         <Pressable onPress={() => setNewestFirst(v => !v)} style={s.sort} hitSlop={8} testID="sort-toggle">
           <Text style={s.sortText}>{newestFirst ? 'Newest' : 'Oldest'}</Text>
         </Pressable>
@@ -84,7 +96,10 @@ export default function Inbox() {
           ItemSeparatorComponent={() => <View style={s.sep} />}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
           contentContainerStyle={{ paddingBottom: PILL_SPACE }}
-          ListEmptyComponent={<View style={s.empty}><Ionicons name="checkmark-done-circle-outline" size={48} color={colors.faint} /><Text style={s.emptyText}>Nothing here. Nice work!</Text></View>}
+          onEndReached={moreClosed ? loadMore : undefined}
+          onEndReachedThreshold={0.6}
+          ListFooterComponent={moreClosed ? <ActivityIndicator style={{ marginVertical: 20 }} /> : undefined}
+          ListEmptyComponent={moreClosed ? undefined : <View style={s.empty}><Ionicons name="checkmark-done-circle-outline" size={48} color={colors.faint} /><Text style={s.emptyText}>Nothing here. Nice work!</Text></View>}
           initialNumToRender={14}
           windowSize={9}
         />

@@ -3,7 +3,7 @@ import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActionSheetIOS, ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActionSheetIOS, ActivityIndicator, Alert, FlatList, Keyboard, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GifSheet } from '../../components/GifSheet';
 import { Header, HeaderPill } from '../../components/Header';
@@ -32,6 +32,14 @@ export default function ConversationScreen() {
   const [uploading, setUploading] = useState(false);
   const [gifOpen, setGifOpen] = useState(false);
   const [focused, setFocused] = useState(false);
+  // The bottom safe area matters whenever the on-screen keyboard isn't up (a focused box with a hardware
+  // keyboard shows none), otherwise Reply sits in the screen's rounded corner
+  const [keyboardUp, setKeyboardUp] = useState(false);
+  useEffect(() => {
+    const show = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow', () => setKeyboardUp(true));
+    const hide = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide', () => setKeyboardUp(false));
+    return () => { show.remove(); hide.remove(); };
+  }, []);
 
   useEffect(() => {
     setViewingConversation(id);
@@ -130,7 +138,7 @@ export default function ConversationScreen() {
           />
         )}
 
-        <View style={[s.composer, note && s.composerNote, { paddingBottom: focused ? 8 : Math.max(insets.bottom, 8) }]}>
+        <View style={[s.composer, note && s.composerNote, { paddingBottom: keyboardUp ? 8 : Math.max(insets.bottom, 8) }]}>
           {pending.length || uploading ? (
             <View style={s.pendingRow}>
               {pending.map((a, i) => (
@@ -157,7 +165,7 @@ export default function ConversationScreen() {
             <Pressable onPress={() => setGifOpen(true)} style={s.tool} hitSlop={6} accessibilityLabel="GIF"><Text style={s.gif}>GIF</Text></Pressable>
             <Pressable onPress={photoMenu} style={s.tool} hitSlop={6} accessibilityLabel="Photo"><Ionicons name="image-outline" size={27} color={colors.sub} /></Pressable>
             <View style={{ flex: 1 }} />
-            <Pressable onPress={send} disabled={!canSend} hitSlop={8} testID="send">
+            <Pressable onPress={send} disabled={!canSend} hitSlop={8} style={s.send} testID="send">
               <Text style={[s.sendText, note && { color: '#B7791F' }, !canSend && { color: colors.faint }]}>{note ? 'Add note' : 'Reply'}</Text>
             </Pressable>
           </View>
@@ -173,7 +181,7 @@ const s = StyleSheet.create({
   title: { color: '#fff', fontSize: 19, fontWeight: '500' },
   subtitle: { color: 'rgba(255,255,255,0.8)', fontSize: 12, marginTop: 1 },
   error: { textAlign: 'center', color: colors.danger, padding: 20 },
-  composer: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, paddingHorizontal: 14, paddingTop: 12, backgroundColor: '#fff' },
+  composer: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, paddingHorizontal: 16, paddingTop: 12, backgroundColor: '#fff' },
   composerNote: { backgroundColor: '#FFFBEA' },
   input: { fontSize: 18, maxHeight: 140, minHeight: 40, paddingVertical: 6, color: colors.text },
   tools: { flexDirection: 'row', alignItems: 'center', gap: 22, marginTop: 10, paddingBottom: 4 },
@@ -181,6 +189,7 @@ const s = StyleSheet.create({
   aa: { color: colors.primary, fontSize: 24 },
   noteChip: { fontSize: 12, fontWeight: '700', color: '#8A5A00', backgroundColor: colors.noteBubble, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2, overflow: 'hidden' },
   gif: { color: colors.sub, fontSize: 21, fontWeight: '400' },
+  send: { paddingHorizontal: 6, marginRight: 4, height: 36, justifyContent: 'center' },
   sendText: { color: colors.primary, fontSize: 18 },
   pendingRow: { flexDirection: 'row', gap: 8, marginBottom: 6, flexWrap: 'wrap' },
   thumb: { width: 64, height: 64, borderRadius: 10, backgroundColor: '#eee' },
